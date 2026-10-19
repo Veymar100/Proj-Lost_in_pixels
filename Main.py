@@ -10,9 +10,10 @@ TELA = pygame.display.set_mode((LARGURA, ALTURA), pygame.FULLSCREEN)
 pygame.display.set_caption("Lost in pixels")
 cor = {"azul-claro" : (100,150,255), "amarelo" : (255,255,0), "verde" : (0,255,0)}
 
+veloc_terminal = 15
 
 player = Entidade()
-player.info(50, 50, 100, 910, 2, 4, 0, 40)
+player.info(50, 50, 100, 910, 8, 1, 0, 20)
 player_img = pygame.image.load("Imagens/mario.webp").convert_alpha()
 player_img = pygame.transform.scale(player_img,(player.l, player.h))
 player_fis = pygame.Rect(player.x, player.y, player.l, player.h)
@@ -44,14 +45,17 @@ while rodando:
         player.x += player.veloc
     if (teclas[pygame .K_w] or teclas[pygame.K_UP]) and player.y >= ALTURA - chao.h - player.h:
         i = True
+        player_pulo = player.pulo
     if i:
-        player_pulo = player_pulo - player.grav
         player.y -= player_pulo
-        if player_pulo <= (-player.grav):
+        player_pulo -= player.grav
+        if player_pulo <= -player.grav:
             i = False
-            player_pulo = player.pulo
-    if player.y < ALTURA - chao.h - player.h:
-        player.y += player.grav
+            
+    if player.y < ALTURA - chao.h - player.h and not i:
+        if player_pulo <= veloc_terminal:
+            player_pulo += player.grav
+        player.y += player_pulo
 
     pygame.draw.rect(TELA, cor["verde"], chao_fis)
     TELA.blit(player_img, (player.x, player.y))
